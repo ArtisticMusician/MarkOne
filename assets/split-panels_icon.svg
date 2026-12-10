@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+  <g id="Center_divider_icon" data-name="Center divider_icon">
+    <rect x="2.093" y="7.012" width="31.379" height="20.641" rx="3.208" ry="3.208" style="fill: none; stroke: #fff; stroke-miterlimit: 10; stroke-width: 3px;"/>
+    <g>
+      <line x1="17.783" y1=".556" x2="17.783" y2="1.556" style="fill: none; stroke: #fff; stroke-miterlimit: 10; stroke-width: 2px;"/>
+      <line x1="17.783" y1="3.659" x2="17.783" y2="32.057" style="fill: none; stroke: #fff; stroke-dasharray: 2.104 2.104; stroke-miterlimit: 10; stroke-width: 2px;"/>
+      <line x1="17.783" y1="33.109" x2="17.783" y2="34.109" style="fill: none; stroke: #fff; stroke-miterlimit: 10; stroke-width: 2px;"/>
+    </g>
+  </g>
+</svg>

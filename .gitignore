@@ -1,6 +1,15 @@
-*.WebView2/
-MarkOneApp/bin/
-MarkOneApp/obj/
-MarkOneApp/publish/
-node_modules/
-dist/
+# Rust build output
+/target/
+
+# Local build artifacts
+*.pdb
+*.exe
+
+# Editor and OS junk
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store
+

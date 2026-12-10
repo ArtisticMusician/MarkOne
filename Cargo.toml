@@ -1,0 +1,26 @@
+[package]
+name = "markone"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.88"
+authors = ["Josh McCann"]
+description = "MarkOne — zero-dependency dual-pane Markdown editor on o3gui WebView2"
+license = "ISC"
+
+[[bin]]
+name = "MarkOne"
+path = "src/main.rs"
+
+[dependencies]
+o3gui = { path = "../../0_rust-o3crates/o3gui/o3gui-main", features = ["webview"] }
+# Path-only graph: markone -> o3gui -> o3com / o3error / o3image / o3svg.
+# No crates.io dependencies.
+
+[build-dependencies]
+o3svg = { path = "../../0_rust-o3crates/o3svg/o3svg-main" }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

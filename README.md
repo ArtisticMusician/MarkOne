@@ -10,7 +10,6 @@ MarkOne <span style="font-size: 16.5px;">A feature-rich, browser-based Markdown 
 ### New Features
 
 - Drag and Drop: You can now open a markdown file by dragging the file into MarkOne
-- Export PDF: Added the ability to export your MD file to PDF
 - Multiple instances now allowed open.
 - Added settings to set number of recent files listed.
 - Moved file Menu to a clickable logo button.
@@ -25,6 +24,9 @@ MarkOne <span style="font-size: 16.5px;">A feature-rich, browser-based Markdown 
 - Open existing files
 - Save files (with Save As functionality)
 - Recent files list
+- Export PDF: Added the ability to export your MD file to PDF
+- Export text
+- Export HTML
 
 ### Text Formatting
 

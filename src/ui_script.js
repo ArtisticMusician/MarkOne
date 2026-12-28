@@ -8,6 +8,11 @@
     const resizer = document.getElementById('resizer');
     const fileNameEl = document.getElementById('currentFileName');
     const selectionStatsEl = document.getElementById('selectionStats');
+    const fileDropdownEl = document.getElementById('fileDropdown');
+    const logoMenuBtnEl = document.getElementById('logoMenuBtn');
+    const recentSubmenuWrapEl = document.getElementById('recentSubmenuWrap');
+    const menuRecentBtnEl = document.getElementById('menuRecentBtn');
+    const recentFilesSubmenuEl = document.getElementById('recentFilesSubmenu');
     const recentFilesListEl = document.getElementById('recentFilesList');
     const contextMenuEl = document.getElementById('contextMenu');
 
@@ -971,7 +976,9 @@
         }
         list.forEach((item) => {
             const btn = document.createElement('button');
+            btn.type = 'button';
             btn.className = 'dropdown-item';
+            btn.setAttribute('role', 'menuitem');
             btn.textContent = item.name || item.path;
             btn.title = item.path;
             btn.addEventListener('click', () => {
@@ -985,6 +992,193 @@
             recentFilesListEl.appendChild(btn);
         });
     }
+
+    // Recent files hover submenu & safe-triangle bridge
+    const canHover = window.matchMedia ? window.matchMedia('(hover: hover)') : { matches: true };
+    let recentOpenTimer = null;
+    let recentCloseTimer = null;
+    let bridgeCleanup = null;
+
+    function stopRecentBridge() {
+        if (bridgeCleanup) {
+            bridgeCleanup();
+            bridgeCleanup = null;
+        }
+    }
+
+    function positionRecentSubmenu() {
+        recentFilesSubmenuEl.classList.remove('submenu-below');
+        recentFilesSubmenuEl.style.top = '';
+        const wrapRect = recentSubmenuWrapEl.getBoundingClientRect();
+        const subRect = recentFilesSubmenuEl.getBoundingClientRect();
+        if (wrapRect.right + 4 + subRect.width > window.innerWidth - 8 && window.innerWidth - wrapRect.right < 200) {
+            recentFilesSubmenuEl.classList.add('submenu-below');
+            return;
+        }
+        if (subRect.bottom > window.innerHeight - 8) {
+            const overflow = subRect.bottom - (window.innerHeight - 8);
+            const nextTop = Math.max(-wrapRect.top + 8, -5 - overflow);
+            recentFilesSubmenuEl.style.top = `${nextTop}px`;
+        }
+    }
+
+    function openRecentSubmenu(focusFirst) {
+        clearTimeout(recentOpenTimer);
+        clearTimeout(recentCloseTimer);
+        stopRecentBridge();
+        recentFilesSubmenuEl.classList.remove('hidden');
+        recentSubmenuWrapEl.classList.add('is-open');
+        menuRecentBtnEl.setAttribute('aria-expanded', 'true');
+        positionRecentSubmenu();
+        if (focusFirst) {
+            const firstItem = recentFilesListEl.querySelector('.dropdown-item');
+            if (firstItem) firstItem.focus({ preventScroll: true });
+        }
+    }
+
+    function closeRecentSubmenu() {
+        clearTimeout(recentOpenTimer);
+        clearTimeout(recentCloseTimer);
+        stopRecentBridge();
+        recentFilesSubmenuEl.classList.add('hidden');
+        recentFilesSubmenuEl.classList.remove('submenu-below');
+        recentFilesSubmenuEl.style.top = '';
+        recentSubmenuWrapEl.classList.remove('is-open');
+        menuRecentBtnEl.setAttribute('aria-expanded', 'false');
+    }
+
+    function startRecentBridge(event) {
+        if (!canHover.matches || recentFilesSubmenuEl.classList.contains('hidden')) return;
+        if (recentFilesSubmenuEl.classList.contains('submenu-below')) return;
+        const rect = recentFilesSubmenuEl.getBoundingClientRect();
+        const left = event.clientX < rect.left;
+        if (!left && event.clientX <= rect.right) return;
+        stopRecentBridge();
+        recentFilesSubmenuEl.style.setProperty('--pointer-x', `${event.clientX - rect.left}px`);
+        recentFilesSubmenuEl.style.setProperty('--pointer-y', `${event.clientY - rect.top}px`);
+        recentFilesSubmenuEl.dataset.bridge = '';
+
+        let bridgeTimer = null;
+        let lastX = event.clientX;
+        const stop = (fromTimeout) => {
+            clearTimeout(bridgeTimer);
+            recentFilesSubmenuEl.removeEventListener('pointermove', extend);
+            recentFilesSubmenuEl.removeAttribute('data-bridge');
+            bridgeCleanup = null;
+            if (fromTimeout === true && !recentSubmenuWrapEl.matches(':hover') && !recentFilesSubmenuEl.matches(':hover')) {
+                closeRecentSubmenu();
+            }
+        };
+        const extend = (ev) => {
+            if (ev.target !== recentFilesSubmenuEl || (left ? ev.clientX < lastX : ev.clientX > lastX)) {
+                stop(false);
+                return;
+            }
+            lastX = ev.clientX;
+            clearTimeout(bridgeTimer);
+            bridgeTimer = setTimeout(() => stop(true), 300);
+        };
+        bridgeTimer = setTimeout(() => stop(true), 300);
+        recentFilesSubmenuEl.addEventListener('pointermove', extend);
+        bridgeCleanup = () => stop(false);
+    }
+
+    menuRecentBtnEl.addEventListener('pointerenter', () => {
+        clearTimeout(recentCloseTimer);
+        if (!recentFilesSubmenuEl.classList.contains('hidden')) {
+            stopRecentBridge();
+            return;
+        }
+        clearTimeout(recentOpenTimer);
+        recentOpenTimer = setTimeout(() => openRecentSubmenu(false), 40);
+    });
+
+    recentFilesSubmenuEl.addEventListener('pointerenter', () => {
+        clearTimeout(recentCloseTimer);
+        stopRecentBridge();
+    });
+
+    menuRecentBtnEl.addEventListener('pointerleave', (e) => {
+        clearTimeout(recentOpenTimer);
+        if (!recentFilesSubmenuEl.classList.contains('hidden')) {
+            startRecentBridge(e);
+        }
+    });
+
+    recentSubmenuWrapEl.addEventListener('pointerleave', () => {
+        clearTimeout(recentOpenTimer);
+        clearTimeout(recentCloseTimer);
+        recentCloseTimer = setTimeout(() => {
+            if (!recentSubmenuWrapEl.matches(':hover') && !recentFilesSubmenuEl.matches(':hover')) {
+                closeRecentSubmenu();
+            }
+        }, 160);
+    });
+
+    fileDropdownEl.addEventListener('pointerover', (e) => {
+        const item = e.target.closest('.dropdown-item');
+        if (!item || recentSubmenuWrapEl.contains(item)) return;
+        if (!recentFilesSubmenuEl.hasAttribute('data-bridge')) {
+            closeRecentSubmenu();
+        }
+    });
+
+    menuRecentBtnEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openRecentSubmenu(false);
+    });
+
+    menuRecentBtnEl.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            e.stopPropagation();
+            openRecentSubmenu(true);
+        } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            e.stopPropagation();
+            closeRecentSubmenu();
+        }
+    });
+
+    recentFilesSubmenuEl.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            closeRecentSubmenu();
+            menuRecentBtnEl.focus();
+            return;
+        }
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+        const items = [...recentFilesListEl.querySelectorAll('.dropdown-item')];
+        if (!items.length) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const cur = items.indexOf(document.activeElement);
+        let next = 0;
+        if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = items.length - 1;
+        else if (cur < 0) next = e.key === 'ArrowUp' ? items.length - 1 : 0;
+        else next = (cur + (e.key === 'ArrowUp' ? -1 : 1) + items.length) % items.length;
+        items[next].focus({ preventScroll: true });
+    });
+
+    fileDropdownEl.addEventListener('keydown', (e) => {
+        if (recentFilesSubmenuEl.contains(e.target)) return;
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+        const items = [...fileDropdownEl.querySelectorAll('.dropdown-item')]
+            .filter((el) => !recentFilesSubmenuEl.contains(el));
+        if (!items.length) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const cur = items.indexOf(document.activeElement);
+        let next = 0;
+        if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = items.length - 1;
+        else if (cur < 0) next = e.key === 'ArrowUp' ? items.length - 1 : 0;
+        else next = (cur + (e.key === 'ArrowUp' ? -1 : 1) + items.length) % items.length;
+        if (items[next] !== menuRecentBtnEl) closeRecentSubmenu();
+        items[next].focus({ preventScroll: true });
+    });
 
     // Toast
     let toastTimer = null;
@@ -1007,10 +1201,12 @@
     ];
 
     function closeAllDropdowns() {
+        closeRecentSubmenu();
         dropdownIds.forEach((id) => {
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden');
         });
+        logoMenuBtnEl.setAttribute('aria-expanded', 'false');
         contextMenuEl.classList.add('hidden');
     }
 
@@ -1018,7 +1214,12 @@
         const target = document.getElementById(id);
         const wasHidden = target.classList.contains('hidden');
         closeAllDropdowns();
-        if (wasHidden) target.classList.remove('hidden');
+        if (wasHidden) {
+            target.classList.remove('hidden');
+            if (id === 'fileDropdown') {
+                logoMenuBtnEl.setAttribute('aria-expanded', 'true');
+            }
+        }
     }
 
     document.getElementById('logoMenuBtn').addEventListener('click', (e) => {
@@ -1288,8 +1489,15 @@
     // Global keyboard shortcuts
     window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+            if (!recentFilesSubmenuEl.classList.contains('hidden')) {
+                closeRecentSubmenu();
+                menuRecentBtnEl.focus();
+                return;
+            }
+            const fileWasOpen = !fileDropdownEl.classList.contains('hidden');
             closeAllDropdowns();
             hideModals();
+            if (fileWasOpen) logoMenuBtnEl.focus();
             return;
         }
         if (e.ctrlKey || e.metaKey) {

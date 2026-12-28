@@ -113,24 +113,30 @@ pub fn build_ui_html() -> String {
   <div class="toolbar">
     <!-- MarkOne Logo (File Menu Trigger) -->
     <div class="dropdown-wrap">
-      <button id="logoMenuBtn" class="logo-btn" title="File Menu">{logo}</button>
-      <div id="fileDropdown" class="dropdown-menu hidden">
+      <button id="logoMenuBtn" type="button" class="logo-btn" title="File Menu" aria-haspopup="menu" aria-expanded="false" aria-controls="fileDropdown">{logo}</button>
+      <div id="fileDropdown" class="dropdown-menu hidden" role="menu" aria-labelledby="logoMenuBtn">
         <div class="dropdown-header">File</div>
-        <button id="menuNewBtn" class="dropdown-item">New <span class="shortcut">Ctrl+N</span></button>
-        <button id="menuOpenBtn" class="dropdown-item">Open <span class="shortcut">Ctrl+O</span></button>
-        <div class="dropdown-divider"></div>
-        <div class="dropdown-header">Open Recent</div>
-        <div id="recentFilesList" class="recent-list"></div>
-        <div class="dropdown-divider"></div>
-        <button id="menuSaveBtn" class="dropdown-item">Save <span class="shortcut">Ctrl+S</span></button>
-        <button id="menuSaveAsBtn" class="dropdown-item">Save As... <span class="shortcut">Ctrl+Shift+S</span></button>
-        <div class="dropdown-divider"></div>
-        <button id="menuExportPdfBtn" class="dropdown-item">Export PDF</button>
-        <button id="menuExportTxtBtn" class="dropdown-item">Export Text</button>
-        <button id="menuExportHtmlBtn" class="dropdown-item">Export HTML</button>
-        <div class="dropdown-divider"></div>
-        <button id="menuNewWindowBtn" class="dropdown-item">New Window</button>
-        <div class="dropdown-divider"></div>
+        <button id="menuNewBtn" type="button" class="dropdown-item" role="menuitem">New <span class="shortcut" aria-hidden="true">Ctrl+N</span></button>
+        <button id="menuOpenBtn" type="button" class="dropdown-item" role="menuitem">Open <span class="shortcut" aria-hidden="true">Ctrl+O</span></button>
+        <div id="recentSubmenuWrap" class="submenu-wrap">
+          <button id="menuRecentBtn" type="button" class="dropdown-item submenu-trigger" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="recentFilesSubmenu">
+            <span>Recent Files</span>
+            <span class="submenu-arrow" aria-hidden="true">&#8250;</span>
+          </button>
+          <div id="recentFilesSubmenu" class="dropdown-menu submenu-panel hidden" role="menu" aria-labelledby="menuRecentBtn">
+            <div id="recentFilesList" class="recent-list"></div>
+          </div>
+        </div>
+        <div class="dropdown-divider" role="separator" aria-hidden="true"></div>
+        <button id="menuSaveBtn" type="button" class="dropdown-item" role="menuitem">Save <span class="shortcut" aria-hidden="true">Ctrl+S</span></button>
+        <button id="menuSaveAsBtn" type="button" class="dropdown-item" role="menuitem">Save As... <span class="shortcut" aria-hidden="true">Ctrl+Shift+S</span></button>
+        <div class="dropdown-divider" role="separator" aria-hidden="true"></div>
+        <button id="menuExportPdfBtn" type="button" class="dropdown-item" role="menuitem">Export PDF</button>
+        <button id="menuExportTxtBtn" type="button" class="dropdown-item" role="menuitem">Export Text</button>
+        <button id="menuExportHtmlBtn" type="button" class="dropdown-item" role="menuitem">Export HTML</button>
+        <div class="dropdown-divider" role="separator" aria-hidden="true"></div>
+        <button id="menuNewWindowBtn" type="button" class="dropdown-item" role="menuitem">New Window</button>
+        <div class="dropdown-divider" role="separator" aria-hidden="true"></div>
         <div class="dropdown-header">Credits &amp; License</div>
         <div class="credits-box">Copyright &copy; Josh McCann.<br>Free for open source and non-commercial use.</div>
       </div>
@@ -436,5 +442,16 @@ mod tests {
         assert!(html.contains(r#"id="selectionStats""#));
         assert!(!html.contains("Unsaved changes will be lost"));
         assert!(!html.contains("Discard unsaved changes"));
+    }
+
+    #[test]
+    fn file_menu_uses_recent_files_hover_submenu() {
+        let html = build_ui_html();
+        assert!(html.contains(r#"id="recentSubmenuWrap""#));
+        assert!(html.contains(r#"id="menuRecentBtn""#));
+        assert!(html.contains("Recent Files"));
+        assert!(html.contains(r#"id="recentFilesSubmenu""#));
+        assert!(html.contains(r#"id="recentFilesList""#));
+        assert!(!html.contains(r#"<div class="dropdown-header">Open Recent</div>"#));
     }
 }

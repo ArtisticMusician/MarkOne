@@ -200,8 +200,8 @@ body:not(.dark) .logo-btn svg rect {
 }
 
 #fileDropdown {
-    width: 420px;
-    min-width: 420px;
+    width: 240px;
+    min-width: 240px;
 }
 
 #fileDropdown .dropdown-item {
@@ -210,14 +210,7 @@ body:not(.dark) .logo-btn svg rect {
 }
 
 #fileDropdown .dropdown-item .shortcut {
-    margin-left: 10px;
-}
-
-#fileDropdown .recent-list .dropdown-item {
-    display: block;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    margin-left: auto;
 }
 
 #fileDropdown .credits-box {
@@ -258,11 +251,116 @@ body:not(.dark) .logo-btn svg rect {
     background-color: var(--hover-bg);
 }
 
+.dropdown-item:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: -2px;
+}
+
 .dropdown-item .shortcut {
     margin-left: auto;
     font-size: 11px;
     color: var(--text-secondary);
     opacity: 0.75;
+}
+
+.submenu-wrap {
+    position: relative;
+}
+
+.submenu-wrap.is-open > .submenu-trigger,
+.submenu-trigger[aria-expanded="true"] {
+    background-color: var(--hover-bg);
+}
+
+.submenu-arrow {
+    margin-left: auto;
+    font-size: 16px;
+    line-height: 1;
+    color: var(--text-secondary);
+    opacity: 0.85;
+    padding-left: 12px;
+}
+
+.submenu-panel {
+    position: absolute;
+    top: -5px;
+    left: calc(100% + 4px);
+    min-width: 240px;
+    max-width: min(380px, calc(100vw - 270px));
+    width: max-content;
+    z-index: 110;
+    overflow: visible;
+}
+
+.submenu-panel::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -8px;
+    width: 8px;
+}
+
+.submenu-panel[data-bridge]::before {
+    content: "";
+    position: absolute;
+    inset: -100vh -100vw;
+    pointer-events: auto;
+    --bridge-slack: 6px;
+    --bridge-side: sign(var(--pointer-x));
+    --bridge-edge: calc(50% + var(--bridge-side) * (50% - 100vw));
+    --bridge-apex: calc(100vw + var(--pointer-x) + var(--bridge-side) * var(--bridge-slack));
+    clip-path: polygon(
+        var(--bridge-apex) calc(100vh + var(--pointer-y) - var(--bridge-slack)),
+        var(--bridge-edge) 100vh,
+        var(--bridge-edge) calc(100% - 100vh),
+        var(--bridge-apex) calc(100vh + var(--pointer-y) + var(--bridge-slack))
+    );
+}
+
+@supports not (width: calc(sign(1px) * 1px)) {
+    .submenu-panel[data-bridge]::before {
+        --bridge-edge: clamp(100vw, 50% + var(--pointer-x) * 1e6, 100% - 100vw);
+        --bridge-apex: calc(100vw + var(--pointer-x) + clamp(-1 * var(--bridge-slack), var(--pointer-x) * 1e6, var(--bridge-slack)));
+    }
+}
+
+.submenu-panel.submenu-below {
+    top: calc(100% + 2px);
+    left: 12px;
+    min-width: 0;
+    max-width: calc(100vw - 40px);
+}
+
+@keyframes submenuFadeIn {
+    from {
+        opacity: 0;
+        translate: -4px 0;
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .submenu-panel:not(.hidden) {
+        animation: submenuFadeIn 0.1s ease;
+    }
+}
+
+.submenu-panel .recent-list {
+    position: relative;
+    z-index: 1;
+    max-height: min(340px, calc(100vh - 120px));
+    overflow-y: auto;
+}
+
+.submenu-panel .recent-list .dropdown-item {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .recent-list {
@@ -271,11 +369,12 @@ body:not(.dark) .logo-btn svg rect {
 }
 
 .recent-empty {
-    padding: 6px 14px;
+    padding: 8px 14px;
     font-size: 12px;
     font-style: italic;
     color: var(--text-secondary);
     opacity: 0.7;
+    white-space: nowrap;
 }
 
 .credits-box {
